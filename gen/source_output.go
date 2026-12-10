@@ -16,6 +16,17 @@ import (
 
 const sourceMarker = "// validator:source "
 
+func sourceComment(fn *ast.FuncDecl) *ast.Comment {
+	if fn.Doc != nil {
+		for _, c := range fn.Doc.List {
+			if strings.HasPrefix(c.Text, sourceMarker) {
+				return c
+			}
+		}
+	}
+	return nil
+}
+
 // Prepare the output in memory so a failed rule or failed type check leaves the
 // previous file intact. Only methods owned by this input can become obsolete.
 func prepareOutput(input, output, pkg string, original []byte, models map[string]bool, scope *types.Scope, modelBuild constraint.Expr) ([]byte, bool, error) {
@@ -37,7 +48,7 @@ func prepareOutput(input, output, pkg string, original []byte, models map[string
 		return nil, false, fmt.Errorf("%s declares package %s, expected %s", output, file.Name.Name, pkg)
 	}
 	s := &sourceFile{path: output, src: original, file: file, fset: fset}
-	ownedFile := bytes.HasPrefix(original, []byte(generatedNotice+"\n//go:build "))
+	ownedFile := input != output && bytes.HasPrefix(original, []byte(generatedNotice+"\n//go:build "))
 	marker := sourceMarker + strconv.Quote(filepath.Base(input))
 	data := bytes.Clone(original)
 	removed, shared := false, false
@@ -53,16 +64,13 @@ func prepareOutput(input, output, pkg string, original []byte, models map[string
 		start := fn.Pos()
 		owned := false
 		if fn.Doc != nil {
-			for _, c := range fn.Doc.List {
-				if strings.HasPrefix(c.Text, sourceMarker) {
-					owned = c.Text == marker
-					if !owned && models[name] {
-						// A model can move between inputs that share an output.
-						data = slices.Replace(data, s.offset(c.Pos()), s.offset(c.End()), []byte(marker)...)
-					} else if !owned {
-						shared = true
-					}
-					break
+			if c := sourceComment(fn); c != nil {
+				owned = c.Text == marker
+				if !owned && models[name] {
+					// A model can move between inputs that share an output.
+					data = slices.Replace(data, s.offset(c.Pos()), s.offset(c.End()), []byte(marker)...)
+				} else if !owned {
+					shared = true
 				}
 			}
 			start = fn.Doc.Pos()
@@ -86,7 +94,7 @@ func prepareOutput(input, output, pkg string, original []byte, models map[string
 			return nil, false, fmt.Errorf("%s contains methods with different build constraints; use a separate output", output)
 		}
 		data = append([]byte(header), rest...)
-	} else if modelBuild != nil {
+	} else if input != output && modelBuild != nil {
 		outBuild, err := sourceBuildExpr(output, file)
 		if err != nil {
 			return nil, false, err

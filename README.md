@@ -59,6 +59,12 @@ go run main.go --in ./schema/user.go --out ./schema/user_validate.gen.go --packa
 | `--package` | 指定预期的包名。默认从输入文件推断，显式指定时必须与输入包一致。 |
 | `--overwrite` | 允许更新已有输出中的 `Valid` 方法，保留其他声明。默认遇到已有输出会报错。 |
 
+要把方法写回模型源文件，将 `--out` 和 `--in` 设为同一路径，并加上 `--overwrite`。例如，下面的命令会更新 `model.go` 中已有的 `Valid()` 方法（包括手写实现），并为缺少该方法的结构体追加实现。
+
+```sh
+go run main.go --in ./model.go --out ./model.go --overwrite
+```
+
 结构体改名或移除后，再次使用 `--overwrite` 会清理对应的旧方法。生成文件继承模型的构建标签和平台文件名约束。如果某个结构体已在同一构建配置的其他文件中声明了 `Valid`，命令会报告该文件的位置。
 
 ### 标签规则

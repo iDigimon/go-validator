@@ -23,11 +23,7 @@ func TestCLI(t *testing.T) {
 	}
 	run := func(wantErr string, args ...string) {
 		t.Helper()
-		cmd := exec.CommandContext(t.Context(), "go", append([]string{"run", "../main.go", "--in", filepath.Join(dir, "model.go")}, args...)...)
-		output, err := cmd.CombinedOutput()
-		if (err != nil) != (wantErr != "") || !strings.Contains(string(output), wantErr) {
-			t.Fatalf("CLI %v: %v\n%s", args, err, output)
-		}
+		runCLI(t, filepath.Join(dir, "model.go"), wantErr, args...)
 	}
 	root, err := filepath.Abs("..")
 	if err != nil {
@@ -100,6 +96,15 @@ func TestForm(t *testing.T) {
 	}
 }
 
+func runCLI(t *testing.T, input, wantErr string, flags ...string) {
+	t.Helper()
+	args := append([]string{"run", "../main.go", "--in", input}, flags...)
+	output, err := exec.CommandContext(t.Context(), "go", args...).CombinedOutput()
+	if (err != nil) != (wantErr != "") || !strings.Contains(string(output), wantErr) {
+		t.Fatalf("CLI %v: %v\n%s", args, err, output)
+	}
+}
+
 func writeFixture(t *testing.T, path, source string) {
 	t.Helper()
 	if err := os.WriteFile(path, []byte(source), 0600); err != nil {
@@ -114,6 +119,84 @@ func compileFixture(t *testing.T, dir string, flags ...string) {
 	cmd.Dir = dir
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("%v: %v\n%s", cmd.Args, err, out)
+	}
+}
+
+func TestCLIInPlace(t *testing.T) {
+	dir := t.TempDir()
+	writeFixture(t, filepath.Join(dir, "go.mod"), "module example.com/model\n\ngo 1.26.0\n")
+	path := filepath.Join(dir, "model.go")
+	const header = "//go:build !minimal\n\n// Package model holds the form.\npackage model\n"
+	const declarations = "type Form struct { Name string `validate:\"Length(2)\"` }\n" +
+		"func (f Form) Label() string { return f.Name }\n" +
+		"type Extra struct{}\n"
+	const doc = "// Valid checks the form."
+	original := header + "\n" + declarations + "\n" + doc + "\nfunc (Form) Valid() error { return nil }\n"
+	writeFixture(t, path, original)
+	run := func(wantErr string, flags ...string) {
+		t.Helper()
+		runCLI(t, path, wantErr, append([]string{"--out", path}, flags...)...)
+	}
+	read := func() string {
+		t.Helper()
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(data)
+	}
+	run("already exists")
+	if read() != original {
+		t.Fatal("generation without --overwrite changed the input")
+	}
+	run("", "--overwrite")
+	first := read()
+	for _, want := range []string{header, declarations, doc, "func (v Form) Valid() error", "func (v *Extra) Valid() error"} {
+		if !strings.Contains(first, want) {
+			t.Fatalf("missing %q after in-place generation:\n%s", want, first)
+		}
+	}
+	writeFixture(t, filepath.Join(dir, "model_test.go"), `package model
+import "testing"
+func TestForm(t *testing.T) {
+	if (Form{"ok"}).Valid() != nil || (Form{}).Valid() == nil { t.Fatal("wrong generated rule") }
+}
+`)
+	compileFixture(t, dir, "-tags=validator_generate")
+	run("", "--overwrite")
+	if read() != first {
+		t.Fatal("repeat generation changed the input")
+	}
+	broken := first + "\ntype Broken struct { ID int `validate:\"NotNil\"` }\n"
+	writeFixture(t, path, broken)
+	run("Broken.ID", "--overwrite")
+	if read() != broken {
+		t.Fatal("failed generation changed the input")
+	}
+
+	caller := header + declarations + "\nfunc (Form) Valid() bool { return true }\nvar OK bool = Form{}.Valid()\n"
+	writeFixture(t, path, caller)
+	run("as bool", "--overwrite")
+	if read() != caller {
+		t.Fatal("generation that broke a caller changed the input")
+	}
+
+	writeFixture(t, path, strings.Replace(first, declarations, "", 1))
+	run("", "--overwrite")
+	cleaned := read()
+	if !strings.HasPrefix(cleaned, header) || strings.Contains(cleaned, "Valid") || strings.Contains(cleaned, "import") {
+		t.Fatalf("unexpected source after removing both models:\n%s", cleaned)
+	}
+	run("", "--overwrite")
+	if read() != cleaned {
+		t.Fatal("repeat generation after removing both models changed the input")
+	}
+
+	writeFixture(t, path, original)
+	writeFixture(t, filepath.Join(dir, "other.go"), "package model\nfunc (Extra) Valid() error { return nil }\n")
+	run("Extra.Valid already exists", "--overwrite")
+	if read() != original {
+		t.Fatal("a conflicting method in another file changed the input")
 	}
 }
 

@@ -235,7 +235,7 @@ type edit struct {
 
 func (s *sourceFile) offset(pos token.Pos) int { return s.fset.PositionFor(pos, false).Offset }
 
-func (s *sourceFile) merge(fset *token.FileSet, generated *ast.File, method *ast.FuncDecl, newMethodDoc string) ([]byte, error) {
+func (s *sourceFile) merge(fset *token.FileSet, generated *ast.File, method *ast.FuncDecl, methodDoc string) ([]byte, error) {
 	used := map[string]bool{}
 	ast.Inspect(s.file, func(n ast.Node) bool {
 		if id, ok := n.(*ast.Ident); ok {
@@ -291,14 +291,20 @@ func (s *sourceFile) merge(fset *token.FileSet, generated *ast.File, method *ast
 	if err := format.Node(&decl, fset, method); err != nil {
 		return nil, err
 	}
+	replacement := methodDoc + decl.String()
 	if s.method == nil {
 		sep := "\n\n"
 		if bytes.HasSuffix(s.src, []byte("\n")) {
 			sep = "\n"
 		}
-		edits = append(edits, edit{len(s.src), len(s.src), sep + newMethodDoc + decl.String() + "\n"})
+		edits = append(edits, edit{len(s.src), len(s.src), sep + replacement + "\n"})
 	} else {
-		edits = append(edits, edit{s.offset(s.method.Pos()), s.offset(s.method.End()), decl.String()})
+		start := s.offset(s.method.Pos())
+		lineStart := bytes.LastIndexByte(s.src[:start], '\n') + 1
+		if methodDoc != "" && len(bytes.TrimSpace(s.src[lineStart:start])) != 0 {
+			replacement = "\n" + replacement
+		}
+		edits = append(edits, edit{start, s.offset(s.method.End()), replacement})
 	}
 	if extra.Len() != 0 {
 		_, pos := importBounds(s.fset, s.file, s.src)

@@ -17,7 +17,7 @@ import (
 )
 
 // WriteSourceFile generates Valid methods for the defined struct types in one
-// Go source file. Existing output is merged only when overwrite is enabled.
+// Go source file. With overwrite enabled, out may be the input file itself.
 func WriteSourceFile(in, out, pkgName string, overwrite bool) error {
 	input, err := filepath.Abs(in)
 	if err != nil {
@@ -30,8 +30,8 @@ func WriteSourceFile(in, out, pkgName string, overwrite bool) error {
 	if filepath.Dir(input) != filepath.Dir(output) {
 		return fmt.Errorf("output must be in the input package directory")
 	}
-	if input == output || filepath.Ext(output) != ".go" || strings.HasSuffix(output, "_test.go") {
-		return fmt.Errorf("output must be a separate non-test Go file")
+	if filepath.Ext(output) != ".go" || strings.HasSuffix(output, "_test.go") {
+		return fmt.Errorf("output must be a non-test Go file")
 	}
 
 	writeMu.Lock()
@@ -117,7 +117,7 @@ func WriteSourceFile(in, out, pkgName string, overwrite bool) error {
 	}
 	// Once the final model has been removed, repeating generation is a no-op.
 	emptyOutputIsCurrent := bytes.HasPrefix(original, []byte(generatedNotice+"\n")) && bytes.Equal(original, pending)
-	if len(hosts) == 0 && !removed && !emptyOutputIsCurrent {
+	if input != output && len(hosts) == 0 && !removed && !emptyOutputIsCurrent {
 		return fmt.Errorf("no defined struct types in %s", in)
 	}
 	activeFiles := make(map[string]bool, len(pkg.GoFiles))
@@ -143,16 +143,22 @@ func WriteSourceFile(in, out, pkgName string, overwrite bool) error {
 		if err != nil {
 			return err
 		}
-		pending, err = target.merge(fset, file, file.Decls[len(file.Decls)-1].(*ast.FuncDecl), doc)
+		// Mark methods taken over in the model file so a later rename or
+		// removal of the struct can clean up the generated declaration.
+		methodDoc := ""
+		if target.method == nil || (input == output && sourceComment(target.method) == nil) {
+			methodDoc = doc
+		}
+		pending, err = target.merge(fset, file, file.Decls[len(file.Decls)-1].(*ast.FuncDecl), methodDoc)
 		if err != nil {
 			return err
 		}
 	}
 
-	// During the first load, callers and interface assertions may refer to a
-	// method that doesn't exist yet, or the old file may refer to a removed
-	// receiver. Check the actual candidate file before accepting these errors.
-	if len(pkg.Errors) != 0 {
+	// Recheck prior errors against the candidate file. In-place replacement
+	// can also break callers of a handwritten method with a different signature.
+	changed := !bytes.Equal(original, pending)
+	if len(pkg.Errors) != 0 || (input == output && changed) {
 		cfg.Overlay = map[string][]byte{output: pending}
 		checked, err := packages.Load(cfg, "file="+input)
 		if err != nil {
@@ -165,7 +171,7 @@ func WriteSourceFile(in, out, pkgName string, overwrite bool) error {
 			return checked[0].Errors[0]
 		}
 	}
-	if bytes.Equal(original, pending) {
+	if !changed {
 		return nil
 	}
 	return writeSource(output, pending, mode, info != nil)

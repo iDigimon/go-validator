@@ -14,7 +14,7 @@ import (
 
 func main() {
 	in := flag.String("in", "", "Go source file containing the model structs (required)")
-	out := flag.String("out", "", "output Go file (default: <in>_validate.gen.go)")
+	out := flag.String("out", "", "output Go file (default: <in>_validate.gen.go, use the input path with --overwrite to update in place)")
 	overwrite := flag.Bool("overwrite", false, "update methods in an existing output file")
 	pkg := flag.String("package", "", "expected Go package name (default: inferred from input)")
 	flag.Parse()
