@@ -10,6 +10,14 @@ import (
 	"github.com/iDigimon/go-validator"
 )
 
+// regexpPresets maps case-insensitive tag names to Go validator functions.
+var regexpPresets = map[string]string{
+	"email": "Email", "url": "URL",
+	"ipv4": "IPv4", "ipv6": "IPv6",
+	"numeric": "Numeric", "ascii": "ASCII", "alpha": "Alpha", "boolean": "Boolean",
+	"decimal": "Decimal", "binary": "Binary", "octal": "Octal", "hexadecimal": "Hexadecimal",
+}
+
 // failure emits a short-circuit Go condition that is true when the rule fails.
 func (g *generator) failure(stmt validator.StmtNode, t modelType, value string) (string, error) {
 	var children []validator.StmtNode
@@ -104,14 +112,11 @@ func (g *generator) predicate(rule validator.ExprNode, t modelType, value string
 		case *validator.EndsWithFnNode:
 			return g.stringCall("EndsWith", t, value, []string{n.Suffix})
 		case *validator.RegexpFnNode:
-			switch strings.ToLower(n.Name) {
-			case "email":
-				return g.stringCall("Email", t, value, nil)
-			case "url":
-				return g.stringCall("URL", t, value, nil)
-			default:
+			name, ok := regexpPresets[strings.ToLower(n.Name)]
+			if !ok {
 				return "", fmt.Errorf("unknown regexp preset %q", n.Name)
 			}
+			return g.stringCall(name, t, value, nil)
 		case *validator.NameNode:
 			return "", fmt.Errorf("unknown validation rule %q", n.String())
 		}

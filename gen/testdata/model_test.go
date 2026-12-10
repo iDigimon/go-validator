@@ -49,6 +49,16 @@ func TestGeneratedValid(t *testing.T) {
 		{"invalid email", func(f *Form) { f.Email = "missing-domain@" }, "Form.Email: Regexp(Email)"},
 		{"invalid URL", func(f *Form) { *f.Website = "/relative" }, "Form.Website: Regexp(URL)"},
 		{"nil URL", func(f *Form) { f.Website = nil }, "Form.Website: Regexp(URL)"},
+		{"invalid IPv4", func(f *Form) { f.IPv4 = "::1" }, "Form.IPv4: Regexp(ipv4)"},
+		{"invalid IPv6", func(f *Form) { f.IPv6 = "192.0.2.1" }, "Form.IPv6: Regexp(IPv6)"},
+		{"invalid PIN", func(f *Form) { f.PIN = "12a" }, "Form.PIN: Regexp(Numeric)"},
+		{"invalid decimal", func(f *Form) { f.Amount = "1.5" }, "Form.Amount: Regexp(Decimal)"},
+		{"invalid binary", func(f *Form) { f.Bits = "102" }, "Form.Bits: Regexp(Binary)"},
+		{"invalid octal", func(f *Form) { f.Mode = "758" }, "Form.Mode: Regexp(Octal)"},
+		{"invalid hexadecimal", func(f *Form) { f.Digest = "abcz" }, "Form.Digest: Regexp(Hexadecimal)"},
+		{"non-ASCII text", func(f *Form) { f.Text = "你好" }, "Form.Text: Regexp(ASCII)"},
+		{"mixed letters and digits", func(f *Form) { f.Letters = "go2" }, "Form.Letters: Regexp(Alpha)"},
+		{"invalid boolean", func(f *Form) { f.Flag = "yes" }, "Form.Flag: Regexp(Boolean)"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			website := "https://example.org/path"
@@ -56,6 +66,8 @@ func TestGeneratedValid(t *testing.T) {
 				Names: []string{""}, Groups: map[string][]*Entry{"team": {nil, {Label: "100%", Score: 3}}},
 				Pair: [2]int{1}, Weights: map[string]float64{"v": 0}, Alias: "m",
 				Email: "user+tag@example.org", Website: &website,
+				IPv4: "192.0.2.1", IPv6: "2001:db8::1", PIN: "007", Text: "go!", Letters: "Go", Flag: "false",
+				Amount: "009", Bits: "00101", Mode: "0755", Digest: "aB9F",
 			}
 			f.Skip = &f
 			f.Extra.Code = &ptr

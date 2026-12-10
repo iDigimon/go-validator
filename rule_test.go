@@ -2,7 +2,9 @@ package validator
 
 import (
 	"math"
+	"net/netip"
 	"regexp"
+	"strings"
 	"testing"
 )
 
@@ -73,6 +75,59 @@ func TestRegexpPresets(t *testing.T) {
 				"https://a..b", "https://-bad.example", "https://host:abc", "https://host/a b",
 				"https://host/%ZZ", "https://host/\n", "https://[::1]/"},
 		},
+		{
+			name: "IPv4", rule: IPv4(),
+			valid: []string{"0.0.0.0", "99.100.249.250", "192.0.2.1", "255.255.255.255"},
+			invalid: []string{"", "256.0.0.1", "192.00.2.1", "127.1", "1.2.3.4.5",
+				"::ffff:192.0.2.1", "192.0.2.1:80", "192.0.2.1/24", "192.0.2.1\n"},
+		},
+		{
+			name: "IPv6", rule: IPv6(),
+			valid: []string{"::", "::1", "2001:DB8::", "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+				"::ffff:192.0.2.1", "1:2:3:4:5:6:192.0.2.1"},
+			invalid: []string{"", ":", "1:::2", "1::2::3", "2001:db8:10000::", "g::",
+				"192.0.2.1", "::ffff:256.0.2.1", "::ffff:192.00.2.1", "[::1]", "fe80::1%eth0", "::1/128"},
+		},
+		{
+			name: "Numeric", rule: Numeric(),
+			valid:   []string{"0", "00123", "9876543210"},
+			invalid: []string{"", "-1", "+1", "1.0", "12e3", "１２", "12\n"},
+		},
+		{
+			name: "Decimal", rule: Decimal(),
+			valid:   []string{"0", "009", "123456789012345678901234567890"},
+			invalid: []string{"", "a", "-1", "+1", "2.5", "1e2", "１２", "1_000"},
+		},
+		{
+			name: "Binary", rule: Binary(),
+			valid:   []string{"0", "1", "00101"},
+			invalid: []string{"", "2", "102", "0b10", "-1", "10_01", "1\n"},
+		},
+		{
+			name: "Octal", rule: Octal(),
+			valid:   []string{"0", "7", "00751"},
+			invalid: []string{"", "8", "79", "0o77", "+7", "7 1"},
+		},
+		{
+			name: "Hexadecimal", rule: Hexadecimal(),
+			valid:   []string{"0", "f", "00aF", "dEAdBEEF"},
+			invalid: []string{"", "G", "0xFF", "-a", "ff_ee", "ＦＦ", "ff\n"},
+		},
+		{
+			name: "ASCII", rule: ASCII(),
+			valid:   []string{"", "Go 123!", "\x00\t\n\x7f"},
+			invalid: []string{"é", "中文", "a\x80", "\xff"},
+		},
+		{
+			name: "Alpha", rule: Alpha(),
+			valid:   []string{"a", "Z", "Alpha"},
+			invalid: []string{"", "a1", "a_b", "A Z", "É", "字", "a\n"},
+		},
+		{
+			name: "Boolean", rule: Boolean(),
+			valid:   []string{"true", "false"},
+			invalid: []string{"", "True", "FALSE", "0", "1", " false", "true\n", "untrue"},
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			for _, value := range tc.valid {
@@ -86,6 +141,23 @@ func TestRegexpPresets(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// Exercise each possible position of "::", including cases with too many groups.
+func TestIPv6Compression(t *testing.T) {
+	for left := 0; left <= 8; left++ {
+		for right := 0; right <= 8; right++ {
+			prefix := strings.TrimSuffix(strings.Repeat("abcd:", left), ":") + "::"
+			suffix := strings.Repeat("f:", right)
+			for _, addr := range []string{prefix + strings.TrimSuffix(suffix, ":"), prefix + suffix + "192.0.2.1"} {
+				parsed, err := netip.ParseAddr(addr)
+				want := err == nil && parsed.Is6()
+				if valid := IPv6()(addr) == nil; valid != want {
+					t.Errorf("IPv6(%q): got valid=%t, want %t", addr, valid, want)
+				}
+			}
+		}
 	}
 }
 

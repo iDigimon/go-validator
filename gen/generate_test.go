@@ -105,6 +105,36 @@ func TestGenerationErrors(t *testing.T) {
 	type numericURL struct {
 		V *int `validate:"Regexp(URL)"`
 	}
+	type invalidIPv4 struct {
+		V []byte `validate:"Regexp(IPv4)"`
+	}
+	type invalidIPv6 struct {
+		V [16]byte `validate:"Regexp(IPv6)"`
+	}
+	type invalidNumeric struct {
+		V int `validate:"Regexp(Numeric)"`
+	}
+	type invalidDecimal struct {
+		V int `validate:"Regexp(Decimal)"`
+	}
+	type invalidBinary struct {
+		V []byte `validate:"Regexp(Binary)"`
+	}
+	type invalidOctal struct {
+		V uint `validate:"Regexp(Octal)"`
+	}
+	type invalidHexadecimal struct {
+		V [16]byte `validate:"Regexp(Hexadecimal)"`
+	}
+	type invalidASCII struct {
+		V byte `validate:"Regexp(ASCII)"`
+	}
+	type invalidAlpha struct {
+		V rune `validate:"Regexp(Alpha)"`
+	}
+	type invalidBoolean struct {
+		V bool `validate:"Regexp(Boolean)"`
+	}
 	type nonComparable struct {
 		V struct{ Slice []int } `validate:"NotBlank"`
 	}
@@ -130,6 +160,16 @@ func TestGenerationErrors(t *testing.T) {
 		{reflect.TypeFor[unknownPreset](), []string{"unknownPreset.V", "unknown regexp preset", "Custom"}},
 		{reflect.TypeFor[numericEmail](), []string{"numericEmail.V", "Email", "string"}},
 		{reflect.TypeFor[numericURL](), []string{"numericURL.V", "URL", "string"}},
+		{reflect.TypeFor[invalidIPv4](), []string{"invalidIPv4.V", "IPv4", "string"}},
+		{reflect.TypeFor[invalidIPv6](), []string{"invalidIPv6.V", "IPv6", "string"}},
+		{reflect.TypeFor[invalidNumeric](), []string{"invalidNumeric.V", "Numeric", "string"}},
+		{reflect.TypeFor[invalidDecimal](), []string{"invalidDecimal.V", "Decimal", "string"}},
+		{reflect.TypeFor[invalidBinary](), []string{"invalidBinary.V", "Binary", "string"}},
+		{reflect.TypeFor[invalidOctal](), []string{"invalidOctal.V", "Octal", "string"}},
+		{reflect.TypeFor[invalidHexadecimal](), []string{"invalidHexadecimal.V", "Hexadecimal", "string"}},
+		{reflect.TypeFor[invalidASCII](), []string{"invalidASCII.V", "ASCII", "string"}},
+		{reflect.TypeFor[invalidAlpha](), []string{"invalidAlpha.V", "Alpha", "string"}},
+		{reflect.TypeFor[invalidBoolean](), []string{"invalidBoolean.V", "Boolean", "string"}},
 		{reflect.TypeFor[nonComparable](), []string{"nonComparable.V", "NotBlank"}},
 		{reflect.TypeFor[conflicting](), []string{"Valid", "field"}},
 		{reflect.TypeFor[recursivePointer](), []string{"recursive pointer"}},

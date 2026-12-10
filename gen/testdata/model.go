@@ -29,5 +29,15 @@ type Form struct {
 	Alias   Label   `validate:"Range(min='a',max='z')"`
 	Email   Label   `validate:"Regexp(Email)"`
 	Website *string `validate:"Regexp(URL)"`
+	IPv4    Label   `validate:"Regexp(ipv4)"`
+	IPv6    string  `validate:"Regexp(IPv6)"`
+	PIN     string  `validate:"Regexp(Numeric)"`
+	Amount  string  `validate:"Regexp(Decimal)"`
+	Bits    Label   `validate:"Regexp(Binary)"`
+	Mode    string  `validate:"Regexp(Octal)"`
+	Digest  string  `validate:"Regexp(Hexadecimal)"`
+	Text    string  `validate:"Regexp(ASCII)"`
+	Letters string  `validate:"Regexp(Alpha)"`
+	Flag    string  `validate:"Regexp(Boolean)"`
 	Skip    *Form   `validate:"-"`
 }

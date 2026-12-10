@@ -159,11 +159,59 @@ const (
 	// URLPattern matches an absolute HTTP(S) URL with an ASCII hostname.
 	URLPattern = `^(?i:https?)://` + domainLabel + `(?:\.` + domainLabel + `)*(?::[0-9]+)?` +
 		`(?:/` + urlChar + `*)*(?:\?` + urlQueryOrFragment + `)?(?:#` + urlQueryOrFragment + `)?$`
+
+	ipv4Octet   = `(?:[0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])`
+	ipv4Address = `(?:` + ipv4Octet + `\.){3}` + ipv4Octet
+
+	// IPv4Pattern matches four decimal octets without leading zeros.
+	IPv4Pattern = "^" + ipv4Address + "$"
+
+	h16      = `[0-9A-Fa-f]{1,4}`
+	h16Colon = `(?:` + h16 + `:)`
+	last32   = `(?:` + h16Colon + h16 + `|` + ipv4Address + `)`
+
+	// IPv6Pattern matches a bare IPv6 address, optionally ending in dotted IPv4.
+	// The alternatives follow the compression positions in RFC 3986 section 3.2.2.
+	IPv6Pattern = `^(?:` + h16Colon + `{6}` + last32 +
+		`|::` + h16Colon + `{5}` + last32 +
+		`|(?:` + h16 + `)?::` + h16Colon + `{4}` + last32 +
+		`|(?:` + h16Colon + `{0,1}` + h16 + `)?::` + h16Colon + `{3}` + last32 +
+		`|(?:` + h16Colon + `{0,2}` + h16 + `)?::` + h16Colon + `{2}` + last32 +
+		`|(?:` + h16Colon + `{0,3}` + h16 + `)?::` + h16Colon + last32 +
+		`|(?:` + h16Colon + `{0,4}` + h16 + `)?::` + last32 +
+		`|(?:` + h16Colon + `{0,5}` + h16 + `)?::` + h16 +
+		`|(?:` + h16Colon + `{0,6}` + h16 + `)?::)$`
+
+	// NumericPattern matches one or more ASCII digits, allowing leading zeros.
+	NumericPattern = `^[0-9]+$`
+	// DecimalPattern is the base-10 spelling of NumericPattern.
+	DecimalPattern = NumericPattern
+	// BinaryPattern matches one or more base-2 digits without a prefix.
+	BinaryPattern = `^[01]+$`
+	// OctalPattern matches one or more base-8 digits without a prefix.
+	OctalPattern = `^[0-7]+$`
+	// HexadecimalPattern matches one or more base-16 digits without a prefix.
+	HexadecimalPattern = `^[0-9A-Fa-f]+$`
+	// ASCIIPattern matches any sequence of ASCII characters, including the empty string.
+	ASCIIPattern = `^[\x00-\x7f]*$`
+	// AlphaPattern matches one or more ASCII letters.
+	AlphaPattern = `^[A-Za-z]+$`
+	// BooleanPattern matches the lowercase literals true and false.
+	BooleanPattern = `^(?:true|false)$`
 )
 
 var (
-	emailRule = Regexp(regexp.MustCompile(EmailPattern))
-	urlRule   = Regexp(regexp.MustCompile(URLPattern))
+	emailRule       = Regexp(regexp.MustCompile(EmailPattern))
+	urlRule         = Regexp(regexp.MustCompile(URLPattern))
+	ipv4Rule        = Regexp(regexp.MustCompile(IPv4Pattern))
+	ipv6Rule        = Regexp(regexp.MustCompile(IPv6Pattern))
+	numericRule     = Regexp(regexp.MustCompile(NumericPattern))
+	binaryRule      = Regexp(regexp.MustCompile(BinaryPattern))
+	octalRule       = Regexp(regexp.MustCompile(OctalPattern))
+	hexadecimalRule = Regexp(regexp.MustCompile(HexadecimalPattern))
+	asciiRule       = Regexp(regexp.MustCompile(ASCIIPattern))
+	alphaRule       = Regexp(regexp.MustCompile(AlphaPattern))
+	booleanRule     = Regexp(regexp.MustCompile(BooleanPattern))
 )
 
 // Email returns the precompiled validator for EmailPattern.
@@ -171,6 +219,36 @@ func Email() func(string) error { return emailRule }
 
 // URL returns the precompiled validator for URLPattern.
 func URL() func(string) error { return urlRule }
+
+// IPv4 returns the precompiled validator for IPv4Pattern.
+func IPv4() func(string) error { return ipv4Rule }
+
+// IPv6 returns the precompiled validator for IPv6Pattern.
+func IPv6() func(string) error { return ipv6Rule }
+
+// Numeric returns the precompiled validator for NumericPattern.
+func Numeric() func(string) error { return numericRule }
+
+// Decimal returns the same precompiled validator as Numeric.
+func Decimal() func(string) error { return numericRule }
+
+// Binary returns the precompiled validator for BinaryPattern.
+func Binary() func(string) error { return binaryRule }
+
+// Octal returns the precompiled validator for OctalPattern.
+func Octal() func(string) error { return octalRule }
+
+// Hexadecimal returns the precompiled validator for HexadecimalPattern.
+func Hexadecimal() func(string) error { return hexadecimalRule }
+
+// ASCII returns the precompiled validator for ASCIIPattern.
+func ASCII() func(string) error { return asciiRule }
+
+// Alpha returns the precompiled validator for AlphaPattern.
+func Alpha() func(string) error { return alphaRule }
+
+// Boolean returns the precompiled validator for BooleanPattern.
+func Boolean() func(string) error { return booleanRule }
 
 func Regexp(reg *regexp.Regexp) func(v string) error {
 	return func(v string) error {
