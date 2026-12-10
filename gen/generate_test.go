@@ -93,6 +93,15 @@ func TestGenerationErrors(t *testing.T) {
 	type unknown struct {
 		V string `validate:"Custom"`
 	}
+	type unknownPreset struct {
+		V string `validate:"Regexp(Custom)"`
+	}
+	type numericEmail struct {
+		V int `validate:"Regexp(Email)"`
+	}
+	type numericURL struct {
+		V *int `validate:"Regexp(URL)"`
+	}
 	type nonComparable struct {
 		V struct{ Slice []int } `validate:"NotBlank"`
 	}
@@ -114,6 +123,9 @@ func TestGenerationErrors(t *testing.T) {
 		{reflect.TypeFor[length](), []string{"length.V", "Length"}},
 		{reflect.TypeFor[wrongKind](), []string{"wrongKind.V", "Length"}},
 		{reflect.TypeFor[unknown](), []string{"unknown.V", "Custom"}},
+		{reflect.TypeFor[unknownPreset](), []string{"unknownPreset.V", "unknown regexp preset", "Custom"}},
+		{reflect.TypeFor[numericEmail](), []string{"numericEmail.V", "Email", "string"}},
+		{reflect.TypeFor[numericURL](), []string{"numericURL.V", "URL", "string"}},
 		{reflect.TypeFor[nonComparable](), []string{"nonComparable.V", "NotBlank"}},
 		{reflect.TypeFor[conflicting](), []string{"Valid", "field"}},
 		{reflect.TypeFor[recursivePointer](), []string{"recursive pointer"}},

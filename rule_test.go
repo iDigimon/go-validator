@@ -52,6 +52,43 @@ func TestRegexp(t *testing.T) {
 	}
 }
 
+func TestRegexpPresets(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		rule    func(string) error
+		valid   []string
+		invalid []string
+	}{
+		{
+			name: "Email", rule: Email(),
+			valid: []string{"a@b.co", "first.last+tag@sub.example.com", "O'Neil@EXAMPLE.org"},
+			invalid: []string{"", "a@localhost", ".a@example.com", "a..b@example.com", "a.@example.com",
+				"a@@example.com", "a@-example.org", "a@example..org", " a@example.org", "a@example.org\n"},
+		},
+		{
+			name: "URL", rule: URL(),
+			valid: []string{"https://example.com", "HTTP://localhost:8080/a%20b?q=go#top",
+				"https://127.0.0.1/", "https://sub.example.com?q=x/y", "https://example.com#top"},
+			invalid: []string{"", "/relative", "ftp://example.org", "https://", "https:///path",
+				"https://a..b", "https://-bad.example", "https://host:abc", "https://host/a b",
+				"https://host/%ZZ", "https://host/\n", "https://[::1]/"},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, value := range tc.valid {
+				if err := tc.rule(value); err != nil {
+					t.Errorf("rejected %q: %v", value, err)
+				}
+			}
+			for _, value := range tc.invalid {
+				if tc.rule(value) == nil {
+					t.Errorf("accepted %q", value)
+				}
+			}
+		})
+	}
+}
+
 func TestStartsWithAndEndsWith(t *testing.T) {
 	for _, tc := range []struct {
 		value, part    string

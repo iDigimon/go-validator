@@ -33,7 +33,7 @@ var keywords = map[string]int{
 	"and": kwAnd, "or": kwOr, "min": kwMin, "max": kwMax,
 	"range": kwRange, "length": kwLength, "notnil": kwNotNil, "notblank": kwNotBlank,
 	"oneof": kwOneOf, "notin": kwNotIn,
-	"startswith": kwStartsWith, "endswith": kwEndsWith,
+	"startswith": kwStartsWith, "endswith": kwEndsWith, "regexp": kwRegexp,
 }
 
 func (l *lex) Lex(v *yySymType) int {

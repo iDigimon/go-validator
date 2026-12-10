@@ -61,6 +61,7 @@ func TestParseLogic(t *testing.T) {
 		{"((名字))", "名字"},
 		{`sTaRtsWiTh('京') and ENDSWITH(".pdf")`, `and(StartsWith("京"),EndsWith(".pdf"))`},
 		{"StartsWith or EndsWith", "or(StartsWith,EndsWith)"},
+		{"reGexp(Email) || Regexp(url)", "or(Regexp(Email),Regexp(url))"},
 		{"notNil Or Length(1) aNd A", "and(or(NotNil(),Length(1)),A)"},
 	} {
 		t.Run(tt.input, func(t *testing.T) {
@@ -106,6 +107,8 @@ func TestParseFunctions(t *testing.T) {
 		{`StartsWith('京"字')`, &StartsWithFnNode{Prefix: `京"字`}},
 		{`EndsWith('')`, &EndsWithFnNode{Suffix: ""}},
 		{"EndsWith(大学)", &EndsWithFnNode{Suffix: "大学"}},
+		{"Regexp(Email)", &RegexpFnNode{Name: "Email"}},
+		{"OneOf(Regexp,Email,URL)", &OneOfFnNode[string]{Candidates: []string{"Regexp", "Email", "URL"}}},
 		{"OneOf(StartsWith,EndsWith)", &OneOfFnNode[string]{Candidates: []string{"StartsWith", "EndsWith"}}},
 		{"NotBlank", &NotBlankFnNode{}},
 		{"NotBlank()", &NotBlankFnNode{}},
@@ -146,6 +149,7 @@ func TestParseRejectsInvalidInput(t *testing.T) {
 		"Length(min=)", "Length(min=1,)", "Length(min=1,min=2)",
 		"StartsWith()", "StartsWith(1)", "StartsWith('a','b')",
 		"EndsWith()", "EndsWith(1)", "EndsWith('a','b')",
+		"Regexp()", "Regexp(1)", "Regexp(Email,URL)",
 		"Range(min=1,min=2)", "Range(min=1,max='two')",
 	} {
 		t.Run(input, func(t *testing.T) {

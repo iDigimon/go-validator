@@ -43,11 +43,16 @@ func TestGeneratedValid(t *testing.T) {
 		{"empty map", func(f *Form) { f.Weights = map[string]float64{} }, "Form.Weights:"},
 		{"excluded numeric value", func(f *Form) { f.Price = 1 }, "Form.Price:"},
 		{"string range", func(f *Form) { f.Alias = "0" }, "Form.Alias:"},
+		{"invalid email", func(f *Form) { f.Email = "missing-domain@" }, "Form.Email: Regexp(Email)"},
+		{"invalid URL", func(f *Form) { *f.Website = "/relative" }, "Form.Website: Regexp(URL)"},
+		{"nil URL", func(f *Form) { f.Website = nil }, "Form.Website: Regexp(URL)"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			website := "https://example.org/path"
 			f := Form{
 				Names: []string{""}, Groups: map[string][]*Entry{"team": {nil, {Label: "100%", Score: 3}}},
 				Pair: [2]int{1}, Weights: map[string]float64{"v": 0}, Alias: "m",
+				Email: "user+tag@example.org", Website: &website,
 			}
 			f.Skip = &f
 			f.Extra.Code = &ptr

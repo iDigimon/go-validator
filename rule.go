@@ -146,6 +146,32 @@ func EndsWith(suffix string) func(string) error {
 	}
 }
 
+const (
+	emailAtom   = "[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+"
+	domainLabel = `[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?`
+
+	// EmailPattern matches an ASCII dot-atom address with a dotted domain.
+	EmailPattern = "^" + emailAtom + `(?:\.` + emailAtom + `)*@` + domainLabel + `(?:\.` + domainLabel + `)+$`
+
+	urlChar            = `(?:[A-Za-z0-9._~!$&'()*+,;=:@-]|%[0-9A-Fa-f]{2})`
+	urlQueryOrFragment = `(?:` + urlChar + `|[/?])*`
+
+	// URLPattern matches an absolute HTTP(S) URL with an ASCII hostname.
+	URLPattern = `^(?i:https?)://` + domainLabel + `(?:\.` + domainLabel + `)*(?::[0-9]+)?` +
+		`(?:/` + urlChar + `*)*(?:\?` + urlQueryOrFragment + `)?(?:#` + urlQueryOrFragment + `)?$`
+)
+
+var (
+	emailRule = Regexp(regexp.MustCompile(EmailPattern))
+	urlRule   = Regexp(regexp.MustCompile(URLPattern))
+)
+
+// Email returns the precompiled validator for EmailPattern.
+func Email() func(string) error { return emailRule }
+
+// URL returns the precompiled validator for URLPattern.
+func URL() func(string) error { return urlRule }
+
 func Regexp(reg *regexp.Regexp) func(v string) error {
 	return func(v string) error {
 		if reg == nil {

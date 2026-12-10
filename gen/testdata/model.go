@@ -25,5 +25,7 @@ type Form struct {
 	Weights Weights `validate:"NotBlank && Length(1)"`
 	Price   float32 `validate:"NotIn(1,2)"`
 	Alias   Label   `validate:"Range(min='a',max='z')"`
+	Email   Label   `validate:"Regexp(Email)"`
+	Website *string `validate:"Regexp(URL)"`
 	Skip    *Form   `validate:"-"`
 }

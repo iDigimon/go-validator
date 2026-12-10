@@ -26,6 +26,8 @@ func main() {
 
 规则函数可以复用。直接调用 Go API 时还可以使用 `Lt`、`Lte`、`Gt`、`Gte`、`Equal` 和接收已编译正则表达式的 `Regexp`。标签支持的规则见下表。
 
+邮箱和网址可以直接使用 `validator.Email()` 和 `validator.URL()` 返回的预编译校验函数。要在其他正则中复用相同的模式，可以引用字符串常量 `validator.EmailPattern` 和 `validator.URLPattern`，两者都匹配整个输入。
+
 ## 用标签校验结构体
 
 [示例模型](schema/user.go)中的三个字段展示了范围、枚举和指针校验。
@@ -69,6 +71,8 @@ go run main.go --in ./schema/user.go --out ./schema/user_validate.gen.go --packa
 | `NotNil` | 要求可为 nil 的字段有值。例如已分配的空切片也能通过。 |
 | `NotBlank` | 切片和 map 至少有一个元素，其他受支持的可比较类型须与零值不同。空格字符串可以通过。 |
 | `StartsWith('京')`、`EndsWith('.pdf')` | 按字面值匹配前缀或后缀，区分大小写。 |
+| `Regexp(Email)` | 常见 ASCII 邮箱地址，如 `first.last+tag@example.com`。域名至少包含一个点。 |
+| `Regexp(URL)` | 使用 ASCII 主机名的 HTTP/HTTPS 绝对地址，包括 `localhost` 和 IPv4 形式。可带数字端口、路径、查询参数和片段，路径中的空格写作 `%20`。 |
 
 用 `and` / `&&`、`or` / `||` 组合规则。两类运算符优先级相同，从左向右结合。比如 `A or B and C` 的分组是 `(A or B) and C`。混合使用时可显式写出括号，如 `validate:"NotBlank && (StartsWith('京') || EndsWith('.pdf'))"`。可用 `validator.Parse` 单独解析标签表达式，语法错误会报告从 1 开始的字节位置。生成器还会检查规则是否适用于字段类型。
 

@@ -18,7 +18,7 @@ package validator
 %token <i> tNumber
 %token LPAREN LBRACK LBRACE COMMA PERIOD RPAREN RBRACK RBRACE SEMICOLON EQ QUOTE DQUOTE TILDE
 %token kwRange kwOneOf kwNotIn kwMin kwMax kwNotNil kwLength kwAnd kwOr
-%token <s> tName kwStartsWith kwEndsWith kwNotBlank
+%token <s> tName kwStartsWith kwEndsWith kwNotBlank kwRegexp
 
 %type <stmt> Expression Primary
 %type <expr> FnNode
@@ -48,7 +48,7 @@ StringBounds: kwMin EQ StringValue COMMA kwMax EQ StringValue { $$ = StringRange
 | kwMax EQ StringValue COMMA kwMin EQ StringValue { $$ = StringRangeFnNode{Min: $7, Max: $3} }
 
 // These function names remain valid bare identifiers outside a call.
-Name: tName | kwStartsWith | kwEndsWith
+Name: tName | kwStartsWith | kwEndsWith | kwRegexp
 
 StringValue: tString | Name | kwNotBlank
 
@@ -73,3 +73,4 @@ FnNode: kwRange LPAREN NumberBounds RPAREN { bounds := $3; $$ = &bounds }
 | kwNotIn LPAREN StringSlice RPAREN { $$ = &NotInFnNode[string]{Candidates: $3} }
 | kwStartsWith LPAREN StringValue RPAREN { $$ = &StartsWithFnNode{Prefix: $3} }
 | kwEndsWith LPAREN StringValue RPAREN { $$ = &EndsWithFnNode{Suffix: $3} }
+| kwRegexp LPAREN Name RPAREN { $$ = &RegexpFnNode{Name: $3} }

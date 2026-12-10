@@ -44,6 +44,7 @@ const tName = 57370
 const kwStartsWith = 57371
 const kwEndsWith = 57372
 const kwNotBlank = 57373
+const kwRegexp = 57374
 
 var yyToknames = [...]string{
 	"$end",
@@ -77,6 +78,7 @@ var yyToknames = [...]string{
 	"kwStartsWith",
 	"kwEndsWith",
 	"kwNotBlank",
+	"kwRegexp",
 }
 
 var yyStatenames = [...]string{}
@@ -93,79 +95,80 @@ var yyExca = [...]int8{
 
 const yyPrivate = 57344
 
-const yyLast = 117
+const yyLast = 129
 
 var yyAct = [...]int8{
-	43, 16, 17, 32, 33, 82, 6, 81, 44, 71,
-	84, 83, 44, 69, 88, 79, 44, 42, 87, 7,
-	11, 12, 44, 78, 9, 8, 51, 52, 15, 13,
-	14, 10, 15, 47, 48, 46, 15, 47, 48, 46,
-	15, 47, 48, 46, 29, 34, 15, 47, 48, 46,
-	41, 40, 30, 86, 45, 5, 70, 72, 85, 16,
-	17, 5, 35, 37, 75, 3, 60, 58, 56, 55,
-	68, 5, 5, 36, 67, 50, 49, 76, 63, 80,
-	66, 59, 27, 28, 61, 57, 65, 90, 63, 92,
-	64, 61, 54, 62, 53, 39, 38, 77, 76, 2,
-	26, 25, 24, 23, 22, 21, 18, 20, 19, 91,
-	89, 74, 71, 73, 1, 31, 4,
+	45, 16, 49, 50, 87, 51, 86, 6, 17, 18,
+	46, 76, 34, 35, 89, 46, 74, 88, 43, 93,
+	7, 11, 12, 46, 44, 9, 8, 54, 55, 16,
+	13, 14, 10, 15, 16, 49, 50, 48, 51, 16,
+	49, 50, 48, 51, 53, 46, 92, 16, 49, 50,
+	48, 51, 91, 42, 32, 90, 47, 5, 64, 62,
+	75, 77, 31, 5, 36, 3, 73, 60, 80, 16,
+	49, 50, 48, 51, 5, 5, 38, 17, 18, 52,
+	59, 37, 39, 29, 30, 56, 81, 67, 85, 70,
+	72, 65, 95, 69, 97, 67, 65, 68, 66, 71,
+	63, 61, 58, 57, 41, 40, 84, 83, 82, 81,
+	2, 28, 27, 26, 25, 24, 23, 19, 22, 21,
+	20, 96, 94, 79, 76, 78, 1, 33, 4,
 }
 
 var yyPact = [...]int16{
-	0, -32768, -25, -32768, -32768, -32768, 0, 102, 101, 99,
-	98, 97, 96, 95, 94, -32768, 0, 0, 33, -19,
-	40, 85, 84, 12, 12, 18, 18, -32768, -32768, -32768,
-	83, 81, 54, 53, 74, 52, 70, 51, -32768, -32768,
-	82, 79, -32768, -32768, -32768, -32768, -32768, -32768, -32768, 75,
-	69, 63, 59, -32768, -32768, 8, 4, -32768, 108, -32768,
-	107, 106, -32768, 18, -32768, -32768, -32768, -32768, -32768, 89,
-	88, 14, 6, 68, -32768, -32768, -16, -18, -11, -12,
-	-32768, 43, 38, 3, -1, 105, 18, 104, 18, -32768,
-	-32768, -32768, -32768,
+	1, -32768, -18, -32768, -32768, -32768, 1, 114, 113, 112,
+	110, 109, 108, 107, 106, 105, -32768, 1, 1, 51,
+	-10, 59, 94, 93, 19, 19, 41, 41, -27, -32768,
+	-32768, -32768, 92, 91, 65, 52, 90, 44, 89, 43,
+	-32768, -32768, 87, 86, -32768, -32768, -32768, -32768, -32768, -32768,
+	-32768, -32768, 82, 78, 88, 79, 55, -32768, -32768, 11,
+	6, -32768, 120, -32768, 119, 118, -32768, 41, -32768, -32768,
+	-32768, -32768, -32768, -32768, 100, 99, 98, 97, 77, -32768,
+	-32768, -17, -19, -5, -8, -32768, 40, 37, 31, 4,
+	117, 41, 116, 41, -32768, -32768, -32768, -32768,
 }
 
-var yyPgo = [...]int8{
-	0, 99, 65, 116, 52, 115, 51, 50, 54, 0,
-	114,
+var yyPgo = [...]uint8{
+	0, 110, 65, 128, 54, 127, 53, 18, 56, 0,
+	126,
 }
 
 var yyR1 = [...]int8{
 	0, 10, 1, 1, 1, 2, 2, 2, 4, 4,
-	5, 5, 8, 8, 8, 9, 9, 9, 7, 7,
-	6, 6, 3, 3, 3, 3, 3, 3, 3, 3,
-	3, 3, 3, 3, 3, 3, 3,
+	5, 5, 8, 8, 8, 8, 9, 9, 9, 7,
+	7, 6, 6, 3, 3, 3, 3, 3, 3, 3,
+	3, 3, 3, 3, 3, 3, 3, 3, 3,
 }
 
 var yyR2 = [...]int8{
 	0, 1, 1, 3, 3, 1, 1, 3, 7, 7,
-	7, 7, 1, 1, 1, 1, 1, 1, 1, 3,
-	1, 3, 4, 4, 4, 6, 4, 3, 1, 3,
-	1, 4, 4, 4, 4, 4, 4,
+	7, 7, 1, 1, 1, 1, 1, 1, 1, 1,
+	3, 1, 3, 4, 4, 4, 6, 4, 3, 1,
+	3, 1, 4, 4, 4, 4, 4, 4, 4,
 }
 
 var yyChk = [...]int16{
 	-32768, -10, -1, -2, -3, -8, 6, 19, 25, 24,
-	31, 20, 21, 29, 30, 28, 26, 27, -1, 6,
-	6, 6, 6, 6, 6, 6, 6, -2, -2, 11,
-	-4, -5, 22, 23, 5, 22, -4, 23, 11, 11,
-	-6, -7, 5, -9, 4, -8, 31, 29, 30, -6,
-	-7, -9, -9, 11, 11, 15, 15, 11, 15, 11,
-	15, 9, 11, 9, 11, 11, 11, 11, 11, 5,
-	-9, 5, -9, 5, 5, -9, 9, 9, 9, 9,
-	11, 23, 23, 22, 22, 15, 15, 15, 15, 5,
-	-9, 5, -9,
+	31, 20, 21, 29, 30, 32, 28, 26, 27, -1,
+	6, 6, 6, 6, 6, 6, 6, 6, 6, -2,
+	-2, 11, -4, -5, 22, 23, 5, 22, -4, 23,
+	11, 11, -6, -7, 5, -9, 4, -8, 31, 29,
+	30, 32, -6, -7, -9, -9, -8, 11, 11, 15,
+	15, 11, 15, 11, 15, 9, 11, 9, 11, 11,
+	11, 11, 11, 11, 5, -9, 5, -9, 5, 5,
+	-9, 9, 9, 9, 9, 11, 23, 23, 22, 22,
+	15, 15, 15, 15, 5, -9, 5, -9,
 }
 
 var yyDef = [...]int8{
-	0, -2, 1, 2, 5, 6, 0, 0, 0, 28,
-	30, 0, 0, 13, 14, 12, 0, 0, 0, 0,
-	0, 0, 0, 0, 0, 0, 0, 3, 4, 7,
-	0, 0, 0, 0, 0, 0, 0, 0, 27, 29,
-	0, 0, 20, 18, 15, 16, 17, 13, 14, 0,
-	0, 0, 0, 22, 23, 0, 0, 24, 0, 26,
-	0, 0, 31, 0, 32, 33, 34, 35, 36, 0,
-	0, 0, 0, 0, 21, 19, 0, 0, 0, 0,
-	25, 0, 0, 0, 0, 0, 0, 0, 0, 8,
-	10, 9, 11,
+	0, -2, 1, 2, 5, 6, 0, 0, 0, 29,
+	31, 0, 0, 13, 14, 15, 12, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 3,
+	4, 7, 0, 0, 0, 0, 0, 0, 0, 0,
+	28, 30, 0, 0, 21, 19, 16, 17, 18, 13,
+	14, 15, 0, 0, 0, 0, 0, 23, 24, 0,
+	0, 25, 0, 27, 0, 0, 32, 0, 33, 34,
+	35, 36, 37, 38, 0, 0, 0, 0, 0, 22,
+	20, 0, 0, 0, 0, 26, 0, 0, 0, 0,
+	0, 0, 0, 0, 8, 10, 9, 11,
 }
 
 var yyTok1 = [...]int8{
@@ -176,6 +179,7 @@ var yyTok2 = [...]int8{
 	2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
 	12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
 	22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+	32,
 }
 
 var yyTok3 = [...]int8{
@@ -567,103 +571,108 @@ yydefault:
 		{
 			yyVAL.strBounds = StringRangeFnNode{Min: yyDollar[7].s, Max: yyDollar[3].s}
 		}
-	case 18:
+	case 19:
 		yyDollar = yyS[yypt-1 : yypt+1]
 		{
 			yyVAL.ss = StringSlice{yyDollar[1].s}
 		}
-	case 19:
+	case 20:
 		yyDollar = yyS[yypt-3 : yypt+1]
 		{
 			yyVAL.ss = append(yyDollar[1].ss, yyDollar[3].s)
 		}
-	case 20:
+	case 21:
 		yyDollar = yyS[yypt-1 : yypt+1]
 		{
 			yyVAL.ns = NumberSlice{yyDollar[1].i}
 		}
-	case 21:
+	case 22:
 		yyDollar = yyS[yypt-3 : yypt+1]
 		{
 			yyVAL.ns = append(yyDollar[1].ns, yyDollar[3].i)
 		}
-	case 22:
+	case 23:
 		yyDollar = yyS[yypt-4 : yypt+1]
 		{
 			bounds := yyDollar[3].bounds
 			yyVAL.expr = &bounds
 		}
-	case 23:
+	case 24:
 		yyDollar = yyS[yypt-4 : yypt+1]
 		{
 			bounds := yyDollar[3].strBounds
 			yyVAL.expr = &bounds
 		}
-	case 24:
+	case 25:
 		yyDollar = yyS[yypt-4 : yypt+1]
 		{
 			yyVAL.expr = &LengthFnNode{Length: yyDollar[3].i}
 		}
-	case 25:
+	case 26:
 		yyDollar = yyS[yypt-6 : yypt+1]
 		{
 			yyVAL.expr = &MinLengthFnNode{Min: yyDollar[5].i}
 		}
-	case 26:
+	case 27:
 		yyDollar = yyS[yypt-4 : yypt+1]
 		{
 			bounds := LengthRangeFnNode(yyDollar[3].bounds)
 			yyVAL.expr = &bounds
 		}
-	case 27:
-		yyDollar = yyS[yypt-3 : yypt+1]
-		{
-			yyVAL.expr = &NotNilFnNode{}
-		}
 	case 28:
-		yyDollar = yyS[yypt-1 : yypt+1]
+		yyDollar = yyS[yypt-3 : yypt+1]
 		{
 			yyVAL.expr = &NotNilFnNode{}
 		}
 	case 29:
+		yyDollar = yyS[yypt-1 : yypt+1]
+		{
+			yyVAL.expr = &NotNilFnNode{}
+		}
+	case 30:
 		yyDollar = yyS[yypt-3 : yypt+1]
 		{
 			yyVAL.expr = &NotBlankFnNode{}
 		}
-	case 30:
+	case 31:
 		yyDollar = yyS[yypt-1 : yypt+1]
 		{
 			yyVAL.expr = &NotBlankFnNode{}
 		}
-	case 31:
+	case 32:
 		yyDollar = yyS[yypt-4 : yypt+1]
 		{
 			yyVAL.expr = &OneOfFnNode[int64]{Candidates: yyDollar[3].ns}
 		}
-	case 32:
+	case 33:
 		yyDollar = yyS[yypt-4 : yypt+1]
 		{
 			yyVAL.expr = &OneOfFnNode[string]{Candidates: yyDollar[3].ss}
 		}
-	case 33:
+	case 34:
 		yyDollar = yyS[yypt-4 : yypt+1]
 		{
 			yyVAL.expr = &NotInFnNode[int64]{Candidates: yyDollar[3].ns}
 		}
-	case 34:
+	case 35:
 		yyDollar = yyS[yypt-4 : yypt+1]
 		{
 			yyVAL.expr = &NotInFnNode[string]{Candidates: yyDollar[3].ss}
 		}
-	case 35:
+	case 36:
 		yyDollar = yyS[yypt-4 : yypt+1]
 		{
 			yyVAL.expr = &StartsWithFnNode{Prefix: yyDollar[3].s}
 		}
-	case 36:
+	case 37:
 		yyDollar = yyS[yypt-4 : yypt+1]
 		{
 			yyVAL.expr = &EndsWithFnNode{Suffix: yyDollar[3].s}
+		}
+	case 38:
+		yyDollar = yyS[yypt-4 : yypt+1]
+		{
+			yyVAL.expr = &RegexpFnNode{Name: yyDollar[3].s}
 		}
 	}
 	goto yystack /* stack new state and value */

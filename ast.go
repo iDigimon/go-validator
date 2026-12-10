@@ -170,6 +170,15 @@ func (n EndsWithFnNode) String() string {
 	return fmt.Sprintf("EndsWith(%q)", n.Suffix)
 }
 
+// RegexpFnNode selects a built-in regular expression by name.
+type RegexpFnNode struct {
+	Name string
+}
+
+func (RegexpFnNode) Type() NodeType { return ndFuncNode }
+
+func (n RegexpFnNode) String() string { return "Regexp(" + n.Name + ")" }
+
 type OneOfFnNode[T comparable] struct {
 	Candidates []T
 }

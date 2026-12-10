@@ -97,6 +97,15 @@ func (g *generator) predicate(rule validator.ExprNode, t modelType, value string
 			return g.stringCall("StartsWith", t, value, []string{n.Prefix})
 		case *validator.EndsWithFnNode:
 			return g.stringCall("EndsWith", t, value, []string{n.Suffix})
+		case *validator.RegexpFnNode:
+			switch strings.ToLower(n.Name) {
+			case "email":
+				return g.stringCall("Email", t, value, nil)
+			case "url":
+				return g.stringCall("URL", t, value, nil)
+			default:
+				return "", fmt.Errorf("unknown regexp preset %q", n.Name)
+			}
 		case *validator.NameNode:
 			return "", fmt.Errorf("unknown validation rule %q", n.String())
 		}
