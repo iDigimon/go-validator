@@ -74,7 +74,9 @@ go run main.go --in ./schema/user.go --out ./schema/user_validate.gen.go --packa
 | `Regexp(Email)` | 常见 ASCII 邮箱地址，如 `first.last+tag@example.com`。域名至少包含一个点。 |
 | `Regexp(URL)` | 使用 ASCII 主机名的 HTTP/HTTPS 绝对地址，包括 `localhost` 和 IPv4 形式。可带数字端口、路径、查询参数和片段，路径中的空格写作 `%20`。 |
 
-用 `and` / `&&`、`or` / `||` 组合规则。两类运算符优先级相同，从左向右结合。比如 `A or B and C` 的分组是 `(A or B) and C`。混合使用时可显式写出括号，如 `validate:"NotBlank && (StartsWith('京') || EndsWith('.pdf'))"`。可用 `validator.Parse` 单独解析标签表达式，语法错误会报告从 1 开始的字节位置。生成器还会检查规则是否适用于字段类型。
+用 `!` 对紧随其后的规则或括号分组取反。例如，`validate:"!NotNil"` 要求字段为 `nil`，`validate:"!(StartsWith('tmp') || EndsWith('.bak'))"` 要求字符串既没有 `tmp` 前缀，也没有 `.bak` 后缀。
+
+用 `and` / `&&`、`or` / `||` 组合规则。两类运算符都比 `!` 优先级低，彼此优先级相同，从左向右结合。比如 `A or B and C` 的分组是 `(A or B) and C`。混合使用时可显式写出括号，如 `validate:"NotBlank && (StartsWith('京') || EndsWith('.pdf'))"`。可用 `validator.Parse` 单独解析标签表达式，语法错误会报告从 1 开始的字节位置。生成器还会检查规则是否适用于字段类型。
 
 ## 测试与许可
 

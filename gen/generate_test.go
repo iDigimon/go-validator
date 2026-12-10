@@ -72,6 +72,9 @@ func TestGenerationErrors(t *testing.T) {
 		Count int `validate:"NotNil"`
 	}
 	type badNested struct{ Items []badRules }
+	type badNegation struct {
+		Count int `validate:"!NotNil"`
+	}
 	type syntax struct {
 		V string `validate:"NotBlank ||"`
 	}
@@ -116,6 +119,7 @@ func TestGenerationErrors(t *testing.T) {
 		{nil, []string{"named"}},
 		{reflect.TypeFor[int](), []string{"named"}},
 		{reflect.TypeFor[badNested](), []string{"badNested.Items[].Count", "NotNil"}},
+		{reflect.TypeFor[badNegation](), []string{"badNegation.Count", "NotNil", "int"}},
 		{reflect.TypeFor[syntax](), []string{"syntax.V", "byte"}},
 		{reflect.TypeFor[overflow](), []string{"overflow.V", "int8", "128"}},
 		{reflect.TypeFor[unsigned](), []string{"unsigned.V", "-1"}},

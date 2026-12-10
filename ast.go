@@ -14,6 +14,7 @@ const (
 	ndFuncNode
 	ndAndStmtNode
 	ndOrStmtNode
+	ndNotStmtNode
 )
 
 type NumberSlice []int64
@@ -224,6 +225,25 @@ func formatCandidates[T comparable](name string, values []T) string {
 	return name + "(" + strings.Join(args, ",") + ")"
 }
 
+// NotStmt negates its operand.
+type NotStmt struct {
+	Child StmtNode
+}
+
+func (*NotStmt) Type() NodeType { return ndNotStmtNode }
+
+func (n *NotStmt) String() string { return "!" + formatOperand(n.Child) }
+
+func (n *NotStmt) Receive(child Node, lexer yyLexer) {
+	if n.Child != nil {
+		if lexer != nil {
+			lexer.Error("negation takes one operand")
+		}
+		return
+	}
+	n.Child = asStmt(child)
+}
+
 // AndStmt holds the operands of a conjunction in source order.
 type AndStmt struct {
 	NameNode
@@ -280,11 +300,15 @@ func joinOr(left, right StmtNode) *OrStmt {
 func joinChildren(children []StmtNode, op string) string {
 	parts := make([]string, len(children))
 	for i, child := range children {
-		parts[i] = child.String()
-		switch child.Type() {
-		case ndAndStmtNode, ndOrStmtNode:
-			parts[i] = "(" + parts[i] + ")"
-		}
+		parts[i] = formatOperand(child)
 	}
 	return strings.Join(parts, op)
+}
+
+func formatOperand(child StmtNode) string {
+	switch child.Type() {
+	case ndAndStmtNode, ndOrStmtNode:
+		return "(" + child.String() + ")"
+	}
+	return child.String()
 }

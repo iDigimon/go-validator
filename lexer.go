@@ -10,7 +10,8 @@ import (
 
 //go:generate go tool goyacc -l -v "" -o out.go lexer.y
 
-// Parse parses a validation expression. AND (&&) and OR (||) group left to right unless parentheses override the order.
+// Parse parses a validation expression. Prefix ! negates the next predicate or parenthesized group.
+// AND (&&) and OR (||) group left to right unless parentheses override the order.
 // Identifiers and function arguments retain their source order.
 func Parse(input string) (StmtNode, error) {
 	l := &lex{input: input}
@@ -50,6 +51,8 @@ func (l *lex) Lex(v *yySymType) int {
 			return COMMA
 		case '=':
 			return EQ
+		case '!':
+			return BANG
 		case '&', '|':
 			if l.pos == len(l.input) || l.input[l.pos] != byte(ch) {
 				l.Error(fmt.Sprintf("expected %c%c", ch, ch))

@@ -19,6 +19,7 @@ package validator
 %token LPAREN LBRACK LBRACE COMMA PERIOD RPAREN RBRACK RBRACE SEMICOLON EQ QUOTE DQUOTE TILDE
 %token kwRange kwOneOf kwNotIn kwMin kwMax kwNotNil kwLength kwAnd kwOr
 %token <s> tName kwStartsWith kwEndsWith kwNotBlank kwRegexp
+%token BANG
 
 %type <stmt> Expression Primary
 %type <expr> FnNode
@@ -40,6 +41,7 @@ Expression: Primary
 Primary: FnNode { $$ = &ExprStmt{$1} }
 | Name { $$ = &ExprStmt{&NameNode{s: $1, pos: $<pos>1}} }
 | LPAREN Expression RPAREN { $$ = $2 }
+| BANG Primary { $$ = &NotStmt{Child: $2} }
 
 NumberBounds: kwMin EQ tNumber COMMA kwMax EQ tNumber { $$ = RangeFnNode{Min: $3, Max: $7} }
 | kwMax EQ tNumber COMMA kwMin EQ tNumber { $$ = RangeFnNode{Min: $7, Max: $3} }

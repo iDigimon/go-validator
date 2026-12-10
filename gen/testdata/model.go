@@ -14,6 +14,8 @@ type Section struct {
 }
 
 type Form struct {
+	Absent  *int                `validate:"!NotNil"`
+	Role    *string             `validate:"!(OneOf('guest') || OneOf('bot'))"`
 	Names   []string            `validate:"NotBlank && Length(min=1,max=3)"`
 	Groups  map[string][]*Entry `validate:"Length(min=0,max=2)"`
 	Primary *Entry

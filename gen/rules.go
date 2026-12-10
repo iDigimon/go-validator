@@ -17,6 +17,12 @@ func (g *generator) failure(stmt validator.StmtNode, t modelType, value string) 
 	switch n := stmt.(type) {
 	case *validator.ExprStmt:
 		return g.predicate(n.ExprNode, t, value)
+	case *validator.NotStmt:
+		part, err := g.failure(n.Child, t, value)
+		if err != nil {
+			return "", err
+		}
+		return "!(" + part + ")", nil
 	case *validator.AndStmt:
 		children, op = n.Children, " || "
 	case *validator.OrStmt:

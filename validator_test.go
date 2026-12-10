@@ -44,6 +44,12 @@ func TestParseLogic(t *testing.T) {
 		{"A and B", "and(A,B)"},
 		{"notBlank && Length(min=1)", "and(NotBlank(),Length(min=1))"},
 		{"NotNil || Length(min=1)", "or(NotNil(),Length(min=1))"},
+		{"!NotNil", "not(NotNil())"},
+		{"!!NotNil()", "not(not(NotNil()))"},
+		{"!A or B && ! C", "and(or(not(A),B),not(C))"},
+		{"!(A and !B) || C", "or(not(and(A,not(B))),C)"},
+		{"!(A || B)", "not(or(A,B))"},
+		{`!StartsWith('!')`, `not(StartsWith("!"))`},
 		{"甲||乙&&丙", "and(or(甲,乙),丙)"},
 		{"(A || B) and C", "and(or(A,B),C)"},
 		{"A && B or C", "or(and(A,B),C)"},
@@ -85,6 +91,8 @@ func treeShape(node Node) string {
 	var op string
 	var children []StmtNode
 	switch group := node.(type) {
+	case *NotStmt:
+		return "not(" + treeShape(group.Child) + ")"
 	case *AndStmt:
 		op, children = "and", group.Children
 	case *OrStmt:
@@ -146,6 +154,7 @@ func TestParseRejectsInvalidInput(t *testing.T) {
 		"Unknown()", "NotBlank(1)", "OneOf(1,)", "NotIn(1,'two')", "OneOf('unfinished)",
 		`OneOf("bad\q")`, "Length(9223372036854775808)", "Length(-)",
 		"A | B", "A & B", "A ||| B", "A & & B", "A ||", "&& B",
+		"!", "!()", "A!", "A && !", "! or B",
 		"Length(min=)", "Length(min=1,)", "Length(min=1,min=2)",
 		"StartsWith()", "StartsWith(1)", "StartsWith('a','b')",
 		"EndsWith()", "EndsWith(1)", "EndsWith('a','b')",

@@ -14,6 +14,9 @@ func TestGeneratedValid(t *testing.T) {
 		wantPath string
 	}{
 		{"valid", func(*Form) {}, ""},
+		{"must be nil", func(f *Form) { f.Absent = new(int) }, "Form.Absent: !NotNil()"},
+		{"allowed role", func(f *Form) { f.Role = new("member") }, ""},
+		{"excluded role", func(f *Form) { f.Role = new("bot") }, `Form.Role: !(OneOf("guest") or OneOf("bot"))`},
 		{"nil optional map", func(f *Form) { f.Groups = nil }, ""},
 		{"at maximum map length", func(f *Form) { f.Groups["other"] = nil }, ""},
 		{"above maximum map length", func(f *Form) { f.Groups["two"], f.Groups["three"] = nil, nil }, "Form.Groups:"},
